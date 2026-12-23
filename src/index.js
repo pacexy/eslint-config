@@ -16,9 +16,14 @@ import { typescript } from './overrides/typescript.js'
  */
 export function defineConfig(options = {}, ...userConfigs) {
   const {
+    jsonc: enableJsonc = true,
     nextjs: enableNextjs = isPackageExists('next'),
+    perfectionist: enablePerfectionist = true,
     react: enableReact = isPackageExists('react'),
+    stylistic: enableStylistic = true,
     tailwindcss: enableTailwind = isPackageExists('tailwindcss'),
+    toml: enableToml = true,
+    typescript: enableTypescript = isPackageExists('typescript') || isPackageExists('@typescript/native-preview'),
   } = options
 
   /** @type {Options} */
@@ -27,6 +32,7 @@ export function defineConfig(options = {}, ...userConfigs) {
     nextjs: enableNextjs,
     react: enableReact,
     tailwindcss: enableTailwind,
+    typescript: enableTypescript,
   }
 
   /** @type {Config[]} */
@@ -48,11 +54,13 @@ export function defineConfig(options = {}, ...userConfigs) {
     ...configs,
     ...userConfigs,
   ).overrides({
+    // Overriding a config that does not exist throws, so skip the disabled ones.
     ...javascript(),
-    ...sort(),
-    ...stylistic(),
-    ...toml(),
-    ...typescript(),
-    ...perfectionist(),
+    ...enableJsonc && sort(),
+    ...enableStylistic && stylistic(),
+    // `toml/indent` is only set when stylistic rules are enabled.
+    ...enableToml && enableStylistic && toml(),
+    ...enableTypescript && typescript(),
+    ...enablePerfectionist && perfectionist(),
   })
 }
